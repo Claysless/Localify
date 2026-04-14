@@ -68,12 +68,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    if (theme_darkmode!){
-      Provider.of<ThemeProvider>(context, listen: false).themeData = darkMode;
-    }
+
 
     return Consumer2<AudiohandlerProvider,SettingsProvider>(builder: (context, _audioHandler,_settings, child) {
       if(init){
+        if (theme_darkmode!){
+          Provider.of<ThemeProvider>(context, listen: false).themeData = darkMode;
+        }
         _audioHandler.audioHandler = audioHandler;
         _settings.init();
         init = false;
