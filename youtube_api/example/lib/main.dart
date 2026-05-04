@@ -18,13 +18,13 @@ class DemoApp extends StatefulWidget {
 }
 
 class _DemoAppState extends State<DemoApp> {
-  static String _key = "AIzaSyAZwn7TvzXKk8gt8PK3y_E0vNz_Mrdv6aw";
+  static String _key = "";
 
   final _youtube = YoutubeApi(_key,maxResults: 20);
   List<ApiResult> _result = [];
 
   Future<void> callAPI() async {
-    String query = "egzod remedy";
+    String query = "";
     // _result = await _youtube.search(
     //   query,
     //   options: SearchOptions(
