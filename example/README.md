@@ -1,3 +1,5 @@
+As you can see the main part of this project (Player and Audio service). Thanks ryanheise.
+
 # audio_service_example
 
 [This example](https://github.com/ryanheise/audio_service/blob/master/example/lib/main.dart) demonstrates how to play an audio file or text-to-speech in the background.

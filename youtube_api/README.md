@@ -84,3 +84,5 @@ If you need more information from the API, you can add other parts in the query.
 ## Motivation
 
 The original package seems to be abandoned. I improved a lot its code, making it more typed, and added more features.
+
+This is from hyungtaecf. You can find it here -> https://github.com/hyungtaecf/youtube_api
