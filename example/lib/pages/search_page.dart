@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
@@ -75,8 +76,29 @@ class _SearchPage extends State<SearchPage> {
                   ),
                 ],
                 onSubmitted: (value) async {
+                  final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
                   var yt_key = await Hive.openBox('yt_key');
-                  if (yt_key.get("key") == null) {
+
+                  if (connectivityResult.contains(ConnectivityResult.none)) {
+                    await showDialog<void>(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text('No Internet Connection detected!'),
+                          content: Text('Please enable Wifi/Mobile Data to proceed!'),
+                          actions: <Widget>[
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              child: const Text('OK'),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  }
+                   else if (yt_key.get("key") == null) {
                     await showDialog<void>(
                       context: context,
                       builder: (BuildContext context) {

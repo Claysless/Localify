@@ -3,15 +3,18 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_service_example/models/audiohandler_provider.dart';
 import 'package:audio_service_example/models/settings_provider.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:youtube_api_client/model/youtube_api_result.dart';
 
 import '../components/secondary_navigation_bar2.dart';
 import '../models/parse_duration.dart';
+import '../models/youtube_api.dart';
 import '../themes/theme_provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -110,7 +113,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               Theme.of(context).colorScheme.inversePrimary,
                           onPressed: () async {
                             String? result =
-                                await FilePicker.platform.getDirectoryPath();
+                                await FilePicker.getDirectoryPath();
                             if (result != null) {
                               // final SharedPreferences prefs = await SharedPreferences.getInstance();
                               // await prefs.setString('local_directory', result);
@@ -159,26 +162,78 @@ class _SettingsPageState extends State<SettingsPage> {
                                   TextField(
                                     controller: _controller,
                                     onSubmitted: (String value) async {
-                                      var yt_key = await Hive.openBox('yt_key');
-                                      yt_key.put("key", value);
-                                      await showDialog<void>(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return AlertDialog(
-                                            title: const Text(
-                                                'Successful Inserted!'),
-                                            actions: <Widget>[
-                                              TextButton(
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                  Navigator.pop(context);
-                                                },
-                                                child: const Text('OK'),
-                                              ),
-                                            ],
+                                      final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
+                                      if (connectivityResult.contains(ConnectivityResult.none)) {
+                                        await showDialog<void>(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return AlertDialog(
+                                              title: Text(
+                                                  'Please enable Internet to test the key'),
+                                              actions: <Widget>[
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text('OK'),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                      }
+                                      else{
+                                        try{
+                                          List<ApiResult> Result = [];
+                                          await Youtube_Api(value, "hello", value).then((value) {
+                                            Result = value;
+                                          });
+                                          var yt_key = await Hive.openBox('yt_key');
+                                          yt_key.put("key", value);
+                                          await showDialog<void>(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: Text(
+                                                   'Successful Inserted!'),
+                                                actions: <Widget>[
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(context);
+                                                      Navigator.pop(context);
+                                                    },
+                                                    child: const Text('OK'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
                                           );
-                                        },
-                                      );
+                                        }
+                                        catch(e){
+                                          await showDialog<void>(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: Text(
+                                                    'API Key failed! make sure it is correct and enabled!'),
+                                                actions: <Widget>[
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(context);
+                                                      Navigator.pop(context);
+                                                    },
+                                                    child: const Text('OK'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+                                        }
+
+
+
+                                      }
                                     },
                                   ),
                                 ],
@@ -324,7 +379,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   IconButton(
                                       onPressed: () async {
                                         FilePickerResult? result =
-                                            await FilePicker.platform.pickFiles(
+                                            await FilePicker.pickFiles(
                                           type: FileType.custom,
                                           allowedExtensions: ['jpg', 'png',"jpeg","gif"],
                                         );
