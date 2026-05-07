@@ -42,6 +42,9 @@ Future<MediaItem> InsertLocalPlaylist( File musicpath, String sdir, String? play
     if (player_image != "none"){
       thumbnail = player_image;
     }
+    else {
+      thumbnail = "";
+    }
   }
 
   print(thumbnail);
