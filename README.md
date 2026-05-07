@@ -1,7 +1,7 @@
 ## Localify - What you need to know
 
 ### Versions
-Flutter 3.38.10
+Flutter 3.41.9
 
 Simple (on UI aswell) MP3 player to play your local songs and youtube ones (if you download them).
 
